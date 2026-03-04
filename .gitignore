@@ -1,0 +1,39 @@
+# macOS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Logs and experiment outputs
+*.log
+runs/
+wandb/
+tensorboard/
+outputs/
+artifacts/
+results/
+checkpoints/
+
+# Dataset and large model artifacts
+data/
+datasets/
+action_genome/
+charades/
+*.pth
+*.pt
+*.pkl
+*.h5
+
+# Upstream baseline clone (kept external)
+external/

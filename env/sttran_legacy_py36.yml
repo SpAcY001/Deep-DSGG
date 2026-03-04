@@ -1,0 +1,26 @@
+name: sttran-legacy
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.6
+  - pip
+  - pytorch=1.1
+  - torchvision=0.3
+  - cudatoolkit=10.0
+  - numpy=1.19
+  - scipy=1.1.0
+  - cython
+  - dill
+  - easydict
+  - h5py
+  - opencv
+  - pandas
+  - tqdm
+  - pyyaml
+  - matplotlib
+  - cffi
+  - msgpack-python
+  - pip:
+      - tensorboardX
