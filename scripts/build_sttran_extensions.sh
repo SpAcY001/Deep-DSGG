@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STTRAN_DIR="${1:-${ROOT_DIR}/external/STTran}"
+PYTHON_BIN="${PYTHON_BIN:-python}"
 
 if [ ! -d "${STTRAN_DIR}" ]; then
   echo "STTran directory not found: ${STTRAN_DIR}"
@@ -12,14 +13,14 @@ fi
 
 echo "Building STTran extension: lib/draw_rectangles"
 cd "${STTRAN_DIR}/lib/draw_rectangles"
-python setup.py build_ext --inplace
+"${PYTHON_BIN}" setup.py build_ext --inplace
 
 echo "Building STTran extension: lib/fpn/box_intersections_cpu"
 cd "${STTRAN_DIR}/lib/fpn/box_intersections_cpu"
-python setup.py build_ext --inplace
+"${PYTHON_BIN}" setup.py build_ext --inplace
 
 echo "Building FasterRCNN extensions"
 cd "${STTRAN_DIR}/fasterRCNN/lib"
-python setup.py build develop
+"${PYTHON_BIN}" setup.py build develop
 
 echo "All extensions built successfully."

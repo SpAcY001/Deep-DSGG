@@ -15,4 +15,4 @@ fi
 
 git clone "${UPSTREAM_URL}" "${TARGET_DIR}"
 echo "Cloned STTran to: ${TARGET_DIR}"
-echo "Next step: bash scripts/build_sttran_extensions.sh"
+echo "Next step: python scripts/patch_sttran_portability.py --sttran-dir \"${TARGET_DIR}\""

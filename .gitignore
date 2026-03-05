@@ -28,6 +28,7 @@ checkpoints/
 # Dataset and large model artifacts
 data/
 datasets/
+dataset/
 action_genome/
 charades/
 *.pth

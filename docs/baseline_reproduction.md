@@ -28,7 +28,17 @@ Use the provided legacy environment:
 
 This clones to `external/STTran`.
 
-## 3) Build Native Extensions
+## 3) Apply Portability Patches
+
+- `python scripts/patch_sttran_portability.py --sttran-dir external/STTran`
+
+This patches common reproducibility blockers in upstream STTran:
+
+- hardcoded GloVe path in `lib/sttran.py`
+- path-join fragility in `dataloader/action_genome.py`
+- CLI/epoch parser fixes in `lib/config.py`
+
+## 4) Build Native Extensions
 
 - `bash scripts/build_sttran_extensions.sh`
 
@@ -38,9 +48,13 @@ This builds:
 - `lib/fpn/box_intersections_cpu`
 - `fasterRCNN/lib`
 
-## 4) Data + Pretrained Assets
+## 5) Data + Pretrained Assets
 
-Inside `external/STTran`, prepare:
+Prepare manual assets using:
+
+- `docs/manual_asset_checklist.md`
+
+Then ensure your local paths are:
 
 1. Action Genome / Charades structure:
 
@@ -59,7 +73,17 @@ action_genome/
 
 - `dataloader/object_bbox_and_relationship_filtersmall.pkl`
 
-## 5) Train Baseline
+## 6) Preflight Validation (No Training)
+
+Run:
+
+- `python scripts/preflight_sttran.py --sttran-dir external/STTran --data-path dataset/ag`
+
+Expected final line:
+
+- `Preflight PASSED: setup is train-ready for required checks.`
+
+## 7) Train Baseline
 
 Run from `external/STTran`:
 
@@ -70,18 +94,18 @@ Run from `external/STTran`:
 - SGDET:
   - `python train.py -mode sgdet -datasize large -data_path $DATAPATH`
 
-## 6) Evaluate Baseline
+## 8) Evaluate Baseline
 
 Run from `external/STTran`:
 
 - PredCLS:
-  - `python test.py -m predcls -datasize large -data_path $DATAPATH -model_path $MODELPATH`
+  - `python test.py -mode predcls -datasize large -data_path $DATAPATH -model_path $MODELPATH`
 - SGCLS:
-  - `python test.py -m sgcls -datasize large -data_path $DATAPATH -model_path $MODELPATH`
+  - `python test.py -mode sgcls -datasize large -data_path $DATAPATH -model_path $MODELPATH`
 - SGDET:
-  - `python test.py -m sgdet -datasize large -data_path $DATAPATH -model_path $MODELPATH`
+  - `python test.py -mode sgdet -datasize large -data_path $DATAPATH -model_path $MODELPATH`
 
-## 7) Metric Targets
+## 9) Metric Targets
 
 Primary milestone targets from the paper:
 
@@ -97,7 +121,7 @@ Primary milestone targets from the paper:
 - SGCLS: `R@20=56.5`
 - SGDET: `R@20=35.9`
 
-## 8) Paper Settings Checklist
+## 10) Paper Settings Checklist
 
 From STTran technical details:
 
@@ -114,8 +138,14 @@ From STTran technical details:
 - `d_model=1936`, dropout `0.1`
 - Semi Constraint confidence threshold: `0.9`
 
-## 9) Reproducibility Notes
+## 11) Reproducibility Notes
 
 - Start with PredCLS first because it isolates relationship prediction quality.
 - SGCLS/SGDET are more sensitive to detector errors and small-object filtering.
 - Keep a run log per experiment (commit id, command, checkpoint path, metrics).
+
+## 12) HPC Handoff
+
+For HPC-oriented setup/training command templates, see:
+
+- `docs/hpc_handoff.md`
