@@ -83,7 +83,20 @@ Expected final line:
 
 - `Preflight PASSED: setup is train-ready for required checks.`
 
-## 7) Train Baseline
+## 7) Strict Frame Completeness Check (Required for Final Runs)
+
+Preflight ensures frames are non-empty, but final training should only start after full
+annotation coverage is available.
+
+Run:
+
+- `python3 scripts/check_ag_frame_completeness.py --ag-root /absolute/path/to/action_genome`
+
+Expected final line:
+
+- `FRAME_CHECK_PASSED`
+
+## 8) Train Baseline
 
 Run from `external/STTran`:
 
@@ -94,7 +107,11 @@ Run from `external/STTran`:
 - SGDET:
   - `python train.py -mode sgdet -datasize large -data_path $DATAPATH`
 
-## 8) Evaluate Baseline
+For overnight HPC execution with dependencies (frame dump -> gate -> PredCLS -> SGCLS -> SGDET):
+
+- `bash scripts/submit_sttran_baseline_pipeline.sh <frame_dump_job_id>`
+
+## 9) Evaluate Baseline
 
 Run from `external/STTran`:
 
@@ -105,7 +122,7 @@ Run from `external/STTran`:
 - SGDET:
   - `python test.py -mode sgdet -datasize large -data_path $DATAPATH -model_path $MODELPATH`
 
-## 9) Metric Targets
+## 10) Metric Targets
 
 Primary milestone targets from the paper:
 
@@ -121,7 +138,7 @@ Primary milestone targets from the paper:
 - SGCLS: `R@20=56.5`
 - SGDET: `R@20=35.9`
 
-## 10) Paper Settings Checklist
+## 11) Paper Settings Checklist
 
 From STTran technical details:
 
@@ -138,13 +155,13 @@ From STTran technical details:
 - `d_model=1936`, dropout `0.1`
 - Semi Constraint confidence threshold: `0.9`
 
-## 11) Reproducibility Notes
+## 12) Reproducibility Notes
 
 - Start with PredCLS first because it isolates relationship prediction quality.
 - SGCLS/SGDET are more sensitive to detector errors and small-object filtering.
 - Keep a run log per experiment (commit id, command, checkpoint path, metrics).
 
-## 12) HPC Handoff
+## 13) HPC Handoff
 
 For HPC-oriented setup/training command templates, see:
 

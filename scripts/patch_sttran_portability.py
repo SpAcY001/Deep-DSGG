@@ -4,13 +4,12 @@
 This script is idempotent. If a patch is already present, it is left unchanged.
 """
 
-from __future__ import annotations
-
 import argparse
 from pathlib import Path
+from typing import Tuple
 
 
-def replace_or_noop(text: str, old: str, new: str, desc: str, file_path: Path) -> tuple[str, bool]:
+def replace_or_noop(text: str, old: str, new: str, desc: str, file_path: Path) -> Tuple[str, bool]:
     if new in text:
         return text, False
     if old in text:

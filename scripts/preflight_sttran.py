@@ -9,22 +9,19 @@ This script does NOT start training. It validates train-readiness:
 - optional import smoke checks.
 """
 
-from __future__ import annotations
-
 import argparse
 import glob
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 from typing import List
 
 
-@dataclass
 class CheckResult:
-    label: str
-    ok: bool
-    detail: str
-    required: bool = True
+    def __init__(self, label: str, ok: bool, detail: str, required: bool = True):
+        self.label = label
+        self.ok = ok
+        self.detail = detail
+        self.required = required
 
 
 def _check_file(path: Path, label: str, required: bool = True) -> CheckResult:

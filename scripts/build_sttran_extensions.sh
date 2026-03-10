@@ -11,6 +11,9 @@ if [ ! -d "${STTRAN_DIR}" ]; then
   exit 1
 fi
 
+# Normalize to an absolute path so subsequent relative cd calls remain valid.
+STTRAN_DIR="$(cd "${STTRAN_DIR}" && pwd)"
+
 echo "Building STTran extension: lib/draw_rectangles"
 cd "${STTRAN_DIR}/lib/draw_rectangles"
 "${PYTHON_BIN}" setup.py build_ext --inplace
