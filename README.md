@@ -38,6 +38,7 @@ These are the first milestone checkpoints.
 
 - `docs/baseline_reproduction.md`: exact baseline workflow and expected metrics.
 - `docs/manual_asset_checklist.md`: manual downloads and exact file placement.
+- `README_baseline.md`: high-level summary of what we actually ran on HPC, the results we got vs. the STTran paper, and future directions (ViT / DINOv3 backbones).
 - `env/sttran_legacy_py36.yml`: reproducible legacy environment spec.
 - `scripts/clone_upstream_sttran.sh`: clones official STTran repo.
 - `scripts/patch_sttran_portability.py`: patches known portability blockers in upstream STTran code.

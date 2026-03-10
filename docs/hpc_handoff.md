@@ -32,7 +32,57 @@ Expected final line:
 Preflight PASSED: setup is train-ready for required checks.
 ```
 
-## 4) Baseline Training Commands
+## 4) Strict Frame Completeness Gate (Required Before Final Training)
+
+Run after frame dump to verify every frame listed by AG annotations exists:
+
+```bash
+python3 scripts/check_ag_frame_completeness.py --ag-root /absolute/path/to/dataset/ag
+```
+
+Expected final line for a clean baseline launch:
+
+```text
+FRAME_CHECK_PASSED
+```
+
+## 5) Overnight Gated Slurm Pipeline (Recommended)
+
+This submits a dependency chain:
+
+1. wait for frame dump job to finish successfully,
+2. strict frame completeness gate,
+3. PredCLS launch,
+4. PredCLS stability gate,
+5. SGCLS (queued only after PredCLS stability + PredCLS success),
+6. SGDET (queued after SGCLS success).
+
+```bash
+bash scripts/submit_sttran_baseline_pipeline.sh <frame_dump_job_id>
+```
+
+Example:
+
+```bash
+bash scripts/submit_sttran_baseline_pipeline.sh 23847
+```
+
+Monitor:
+
+```bash
+squeue -u $USER
+sacct -j <job_ids_comma_separated> --format=JobID,JobName,Partition,State,Elapsed,ExitCode
+```
+
+Logs:
+
+- `logs/slurm/sttran_predcls-<jobid>.out`
+- `logs/slurm/sttran_sgcls-<jobid>.out`
+- `logs/slurm/sttran_sgdet-<jobid>.out`
+- `logs/slurm/ag_frame_gate-<jobid>.out`
+- `logs/slurm/predcls_stability_gate-<jobid>.out`
+
+## 6) Baseline Training Commands (Manual Fallback)
 
 Run from `external/STTran`:
 
@@ -58,7 +108,7 @@ SGDET:
 python train.py -mode sgdet -datasize large -data_path /absolute/path/to/dataset/ag
 ```
 
-## 5) Evaluation Commands
+## 7) Evaluation Commands
 
 PredCLS:
 
@@ -78,13 +128,50 @@ SGDET:
 python test.py -mode sgdet -datasize large -data_path /absolute/path/to/dataset/ag -model_path /absolute/path/to/model.tar
 ```
 
-## 6) Expected Baseline Targets (With Constraint)
+Slurm (GPU, prints With/Semi/No blocks):
+
+```bash
+export STTRAN_MODE=sgdet   # or predcls, sgcls
+export STTRAN_MODEL_PATH=/absolute/path/to/model_9.tar
+export AG_ROOT=/absolute/path/to/dataset/ag
+sbatch slurm/sttran_test.sbatch
+```
+
+Submit SGDET test only (uses `external/STTran/data/model_9.tar`):
+
+```bash
+bash scripts/submit_sttran_eval.sh
+```
+
+If PredCLS/SGCLS checkpoints were overwritten by a later training stage, retrain into dedicated dirs then test:
+
+```bash
+sbatch slurm/sttran_predcls_save.sbatch   # writes data_predcls/
+sbatch slurm/sttran_sgcls_save.sbatch    # writes data_sgcls/
+# then STTRAN_MODEL_PATH=data_predcls/model_9.tar etc.
+```
+
+Paper vs our numbers (including log-extracted With constraint): [docs/eval_results.md](eval_results.md).
+
+## 8) Expected Baseline Targets (With Constraint)
 
 - PredCLS `R@20`: `71.8`
 - SGCLS `R@20`: `47.5`
 - SGDET `R@20`: `34.1`
 
-## 7) Optional SLURM Template
+## 9) Optional tmux Monitoring (Not Required for Job Persistence)
+
+`tmux` can help with monitoring convenience, but Slurm keeps jobs alive even if your laptop sleeps/disconnects.
+
+```bash
+tmux new -s sttran-monitor
+# pane 1
+watch -n 30 "squeue -u $USER"
+# pane 2
+tail -f logs/slurm/sttran_predcls-<jobid>.out
+```
+
+## 10) Optional Single-Job SLURM Template
 
 Adjust paths/module commands to your cluster:
 
